@@ -101,6 +101,122 @@ namespace Dishonored2Trainer
         }
     }
 
+    enum LKey
+    {
+        WinTitle, LangBtn, SecCore,
+        CheatGod, CheatMana, CheatOxygen, CheatInvis, CheatHpPot, CheatMpPot,
+        CheatNoReload, CheatAmmo, CheatItems, CheatOhk, CheatNoCd,
+        SecExtra, ExtraBlink, ExtraAdrenaline, ExtraBendTime, ExtraStopTime,
+        SecRes, CoinsVal, CoinsNone, BtnSetCoins, LblRunes, BtnSetRunes, FooterTip,
+        ErrInvalidInt, MsgCoinsSet, ErrNoInv, ErrRuneRange, ErrWriteFail, ErrHotkeyConflict, ErrAttachApplyFail,
+        StatusWaiting, StatusNotFound, StatusAccessDenied, StatusVersionMismatch, StatusHookFail, StatusAttached, StatusAttachEx,
+        RuneNoInv, RuneReadFail, RuneEmptyInv, RuneUpdated, RuneNotFound,
+        AlreadyRunning, InfoTitle
+    }
+
+    static class I18n
+    {
+        public static int Lang { get; private set; } // 0=简体中文, 1=繁體中文, 2=English
+
+        private static readonly Dictionary<LKey, string[]> Table = new Dictionary<LKey, string[]>
+        {
+            { LKey.WinTitle, new[] { "羞辱 2 专属修改器 (Steam build 17576867)", "冤罪殺機 2 專屬修改器 (Steam build 17576867)", "Dishonored 2 Trainer (Steam build 17576867)" } },
+            { LKey.LangBtn, new[] { "简体中文 ⇄", "繁體中文 ⇄", "English ⇄" } },
+            { LKey.SecCore, new[] { "核心功能（全局快捷键 Ctrl+F1~F11，不冲突 F5/F9 快速存读档）", "核心功能（全域快捷鍵 Ctrl+F1~F11，不衝突 F5/F9 快速存讀檔）", "Core Cheats (Hotkeys Ctrl+F1~F11, Safe for F5/F9 Save/Load)" } },
+            { LKey.CheatGod, new[] { "无限生命", "無限生命", "God Mode" } },
+            { LKey.CheatMana, new[] { "无限魔力", "無限魔力", "Unlimited Mana" } },
+            { LKey.CheatOxygen, new[] { "无限氧气", "無限氧氣", "Unlimited Oxygen" } },
+            { LKey.CheatInvis, new[] { "隐身模式 (无视视觉/贴脸/奔跑，不涨警觉条)", "隱身模式 (無視視覺/貼臉/奔跑，不漲警覺條)", "Invisibility (No Sight / Sprint / Close-Range Alert)" } },
+            { LKey.CheatHpPot, new[] { "无限生命药水", "無限生命藥水", "Unlimited Health Potions" } },
+            { LKey.CheatMpPot, new[] { "无限魔力药水", "無限魔力藥水", "Unlimited Mana Potions" } },
+            { LKey.CheatNoReload, new[] { "无需装弹", "無需裝彈", "No Reload" } },
+            { LKey.CheatAmmo, new[] { "无限弹药与投掷物", "無限彈藥與投擲物", "Unlimited Ammo & Throwables" } },
+            { LKey.CheatItems, new[] { "无限符文 / 全背包物品不减", "無限符文 / 全背包物品不減", "Unlimited Runes / Inventory Items" } },
+            { LKey.CheatOhk, new[] { "一击必杀", "一擊必殺", "One-Hit Kills" } },
+            { LKey.CheatNoCd, new[] { "技能无冷却", "技能無冷卻", "No Power Cooldown" } },
+            { LKey.SecExtra, new[] { "额外引擎增强", "額外引擎增強", "Extra Engine Tweaks" } },
+            { LKey.ExtraBlink, new[] { "瞬移零延迟 (Instant Blink)", "瞬移零延遲 (Instant Blink)", "Instant Blink" } },
+            { LKey.ExtraAdrenaline, new[] { "无限肾上腺素 (Adrenaline Full Forever)", "無限腎上腺素 (Adrenaline Full Forever)", "Adrenaline Full Forever" } },
+            { LKey.ExtraBendTime, new[] { "时间扭曲永久持续 (Bend Time Forever)", "時間扭曲永久持續 (Bend Time Forever)", "Bend Time Lasts Forever" } },
+            { LKey.ExtraStopTime, new[] { "静止敌人时间 (玩家可自由行动)", "靜止敵人時間 (玩家可自由行動)", "Stop Time (Enemies Frozen, Player Free)" } },
+            { LKey.SecRes, new[] { "金币 / 符文修改（载入存档后自动识别背包）", "金幣 / 符文修改（載入存檔後自動識別背包）", "Coins & Runes (Auto-Detects Inventory In-Save)" } },
+            { LKey.CoinsVal, new[] { "当前金币: {0}", "當前金幣: {0}", "Coins: {0}" } },
+            { LKey.CoinsNone, new[] { "当前金币: 未载入存档", "當前金幣: 未載入存檔", "Coins: Not in Save" } },
+            { LKey.BtnSetCoins, new[] { "设置金币", "設定金幣", "Set Coins" } },
+            { LKey.LblRunes, new[] { "符文目标数:", "符文目標數:", "Target Runes:" } },
+            { LKey.BtnSetRunes, new[] { "设为最大符文", "設為最大符文", "Set Max Runes" } },
+            { LKey.FooterTip, new[] { "提示：关闭修改器时会自动还原所有游戏内存，安全不留残留。", "提示：關閉修改器時會自動還原所有遊戲記憶體，安全不留殘留。", "Tip: Closing the trainer automatically restores all game memory." } },
+            { LKey.ErrInvalidInt, new[] { "请输入有效非负整数", "請輸入有效非負整數", "Enter a valid non-negative integer" } },
+            { LKey.MsgCoinsSet, new[] { "已将金币设置为 {0}", "已將金幣設為 {0}", "Coins set to {0}" } },
+            { LKey.ErrNoInv, new[] { "尚未识别到玩家背包：请先载入存档进入游戏场景", "尚未識別到玩家背包：請先載入存檔進入遊戲場景", "Inventory not found: load a save into gameplay first" } },
+            { LKey.ErrRuneRange, new[] { "符文数量请输入 1~9999 的整数", "符文數量請輸入 1~9999 的整數", "Enter an integer between 1 and 9999" } },
+            { LKey.ErrWriteFail, new[] { "写入失败，已自动恢复开关状态：{0}", "寫入失敗，已自動恢復開關狀態：{0}", "Write failed, reverted toggle: {0}" } },
+            { LKey.ErrHotkeyConflict, new[] { "部分热键被其他软件占用(仍可鼠标勾选): {0}", "部分熱鍵被其他軟體佔用(仍可滑鼠勾選): {0}", "Hotkeys in use (checkboxes still work): {0}" } },
+            { LKey.ErrAttachApplyFail, new[] { "挂载后应用失败，已关闭：{0}", "掛載後套用失敗，已關閉：{0}", "Failed to apply on attach, turned off: {0}" } },
+            { LKey.StatusWaiting, new[] { "等待启动 Dishonored2.exe ...", "等待啟動 Dishonored2.exe ...", "Waiting for Dishonored2.exe ..." } },
+            { LKey.StatusNotFound, new[] { "未检测到 Dishonored2.exe（请从 Steam 启动）", "未偵測到 Dishonored2.exe（請從 Steam 啟動）", "Dishonored2.exe not found (launch Steam)" } },
+            { LKey.StatusAccessDenied, new[] { "无法打开进程（请尝试以管理员身份运行本修改器）", "無法開啟處理程序（請嘗試以系統管理員身分執行）", "Access denied (try running as Administrator)" } },
+            { LKey.StatusVersionMismatch, new[] { "版本不匹配（仅支持 buildid 17576867）", "版本不符（僅支援 buildid 17576867）", "Version mismatch (need build 17576867)" } },
+            { LKey.StatusHookFail, new[] { "附加成功但代码区或钩子安装失败", "附加成功但程式碼區或鉤子安裝失敗", "Attached, but failed to install hooks" } },
+            { LKey.StatusAttached, new[] { "已挂载 Dishonored2.exe (PID {0}) - 校验通过", "已掛載 Dishonored2.exe (PID {0}) - 校驗通過", "Attached Dishonored2.exe (PID {0}) - Verified" } },
+            { LKey.StatusAttachEx, new[] { "挂载异常: {0}", "掛載異常: {0}", "Attach error: {0}" } },
+            { LKey.RuneNoInv, new[] { "请先载入存档进入游戏场景（或按 J 打开一次日志）", "請先載入存檔進入遊戲場景（或按 J 開啟一次日誌）", "Load a save first (or press J to open Journal)" } },
+            { LKey.RuneReadFail, new[] { "读取背包数组头失败", "讀取背包陣列標頭失敗", "Failed to read inventory array header" } },
+            { LKey.RuneEmptyInv, new[] { "背包为空或尚未加载进存档", "背包為空或尚未載入存檔", "Inventory is empty or save not loaded" } },
+            { LKey.RuneUpdated, new[] { "已修改符文: {0}", "已修改符文: {0}", "Runes updated: {0}" } },
+            { LKey.RuneNotFound, new[] { "背包共扫描 {0} 项，未匹配到符文（身上至少持有 1 个符文后再点）", "背包共掃描 {0} 項，未匹配到符文（身上至少持有 1 個符文後再點）", "Scanned {0} items, no rune found (hold at least 1 rune first)" } },
+            { LKey.AlreadyRunning, new[] { "羞辱 2 修改器已在运行中，请勿重复打开。", "冤罪殺機 2 修改器已在執行中，請勿重複開啟。", "Dishonored 2 Trainer is already running." } },
+            { LKey.InfoTitle, new[] { "提示", "提示", "Notice" } }
+        };
+
+        public static int DetectLang(string ui)
+        {
+            if (!string.IsNullOrEmpty(ui) && ui.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+                return (ui.IndexOf("Hant", StringComparison.OrdinalIgnoreCase) >= 0
+                    || ui.IndexOf("-TW", StringComparison.OrdinalIgnoreCase) >= 0
+                    || ui.IndexOf("-HK", StringComparison.OrdinalIgnoreCase) >= 0
+                    || ui.IndexOf("-MO", StringComparison.OrdinalIgnoreCase) >= 0) ? 1 : 0;
+            return 2;
+        }
+
+        static I18n()
+        {
+            Lang = DetectLang(System.Globalization.CultureInfo.CurrentUICulture.Name);
+        }
+
+        public static void NextLang() { Lang = (Lang + 1) % 3; }
+        public static string T(LKey k) { return Table[k][Lang]; }
+        public static string Fmt(LKey k, params object[] args) { return string.Format(Table[k][Lang], args); }
+
+        public static bool SelfTest()
+        {
+            int saved = Lang;
+            try
+            {
+                if (DetectLang("zh-CN") != 0 || DetectLang("zh-Hans") != 0
+                    || DetectLang("zh-TW") != 1 || DetectLang("zh-HK") != 1 || DetectLang("zh-Hant") != 1
+                    || DetectLang("en-US") != 2 || DetectLang("") != 2)
+                    return false;
+                foreach (LKey k in Enum.GetValues(typeof(LKey)))
+                {
+                    string[] row;
+                    if (!Table.TryGetValue(k, out row) || row == null || row.Length != 3) return false;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        if (string.IsNullOrEmpty(row[i])) return false;
+                        if (row[i].Contains("{0}")) string.Format(row[i], "X");
+                    }
+                }
+                if (!Table[LKey.LangBtn][0].Contains("\u21C4") || !Table[LKey.LangBtn][1].Contains("\u21C4") || !Table[LKey.LangBtn][2].Contains("\u21C4"))
+                    return false;
+                NextLang(); NextLang(); NextLang();
+                return Lang == saved;
+            }
+            catch { return false; }
+            finally { Lang = saved; }
+        }
+    }
+
     // Verified statically against Steam Dishonored2.exe buildid 17576867 (PE Time 2025-02-06, size 41,134,632)
     static class Offsets
     {
@@ -221,10 +337,13 @@ namespace Dishonored2Trainer
         private long _caveAddr;
         private bool _hooksInstalled;
 
+        private LKey _statusKey = LKey.StatusWaiting;
+        private object _statusArg;
         public bool IsAttached { get { return _hProc != IntPtr.Zero; } }
-        public string StatusText { get; private set; }
+        public string StatusText { get { return _statusArg == null ? I18n.T(_statusKey) : I18n.Fmt(_statusKey, _statusArg); } }
+        private void SetStatus(LKey key, object arg = null) { _statusKey = key; _statusArg = arg; }
 
-        public GameTrainer() { StatusText = "等待启动 Dishonored2.exe ..."; }
+        public GameTrainer() { }
 
         public bool TryAttach()
         {
@@ -239,7 +358,7 @@ namespace Dishonored2Trainer
             var procs = Process.GetProcessesByName("Dishonored2");
             if (procs.Length == 0)
             {
-                StatusText = "未检测到 Dishonored2.exe（请先通过 Steam 启动游戏）";
+                SetStatus(LKey.StatusNotFound);
                 return false;
             }
 
@@ -252,7 +371,7 @@ namespace Dishonored2Trainer
                     false, proc.Id);
                 if (h == IntPtr.Zero)
                 {
-                    StatusText = "无法打开进程（请尝试以管理员身份运行本修改器）";
+                    SetStatus(LKey.StatusAccessDenied);
                     return false;
                 }
 
@@ -270,7 +389,7 @@ namespace Dishonored2Trainer
                     {
                         Native.CloseHandle(h);
                         h = IntPtr.Zero;
-                        StatusText = "检测到 Dishonored2.exe，但版本特征码不匹配（仅支持 Steam buildid 17576867）";
+                        SetStatus(LKey.StatusVersionMismatch);
                         return false;
                     }
                     needSelfHeal = true;
@@ -292,16 +411,16 @@ namespace Dishonored2Trainer
                 if (!InstallCodeCaveAndHooks())
                 {
                     Detach(true);
-                    StatusText = "附加成功但分配代码区或安装钩子失败";
+                    SetStatus(LKey.StatusHookFail);
                     return false;
                 }
-                StatusText = string.Format("已挂载 Dishonored2.exe (PID {0}) - 版本校验通过", _pid);
+                SetStatus(LKey.StatusAttached, _pid);
                 return true;
             }
             catch (Exception ex)
             {
                 if (h != IntPtr.Zero) Native.CloseHandle(h);
-                StatusText = "挂载异常: " + ex.Message;
+                SetStatus(LKey.StatusAttachEx, ex.Message);
                 return false;
             }
             finally
@@ -725,19 +844,18 @@ namespace Dishonored2Trainer
 
         // Scans arkCpntInventory item array ([inv+0x38], count=[inv+0x40]&0xFFFFFF, stride 0x38) for rune item(s)
         // Prefers exact m_runeDecl pointer from arkCpntPlayerPowerSystem/arkCpntBoneCharmCrafting; falls back to name scan
-        public bool TrySetRunes(int targetRunes, out string info)
+        public bool TrySetRunes(int targetRunes, out Func<string> info)
         {
-            info = "";
             long inv = GetPlayerInventoryPtr();
-            if (inv == 0) { info = "请先载入存档进入游戏场景（或按 J 打开一次日志）"; return false; }
+            if (inv == 0) { info = () => I18n.T(LKey.RuneNoInv); return false; }
 
             byte[] hdr = ReadBytes(_hProc, inv + 0x38, 12);
-            if (hdr == null) { info = "读取背包数组头失败"; return false; }
+            if (hdr == null) { info = () => I18n.T(LKey.RuneReadFail); return false; }
             long arrPtr = BitConverter.ToInt64(hdr, 0);
             int count = BitConverter.ToInt32(hdr, 8) & 0xFFFFFF;
             if (arrPtr == 0 || count <= 0 || count > 512)
             {
-                info = "背包为空或尚未加载进存档";
+                info = () => I18n.T(LKey.RuneEmptyInv);
                 return false;
             }
 
@@ -768,10 +886,11 @@ namespace Dishonored2Trainer
 
             if (updated > 0)
             {
-                info = "已修改符文: " + string.Join(", ", foundNames);
+                string joined = string.Join(", ", foundNames);
+                info = () => I18n.Fmt(LKey.RuneUpdated, joined);
                 return true;
             }
-            info = string.Format("背包共扫描 {0} 项，未匹配到符文（身上至少持有 1 个符文后再点此按钮）", count);
+            info = () => I18n.Fmt(LKey.RuneNotFound, count);
             return false;
         }
 
@@ -1001,127 +1120,165 @@ namespace Dishonored2Trainer
         private readonly Label _lblActionMsg = new Label();
         private readonly Dictionary<int, Tuple<Keys, CheckBox>> _hotkeyBoxes = new Dictionary<int, Tuple<Keys, CheckBox>>();
         private readonly List<Tuple<CheckBox, Func<bool, bool>>> _bindings = new List<Tuple<CheckBox, Func<bool, bool>>>();
+        private readonly List<Action> _langUpdaters = new List<Action>();
+        private readonly Font _bodyFont;
+        private readonly Font _secFont;
+        private readonly Font _btnLangFont;
+        private Func<string> _actionMsgSource;
+        private int? _lastCoins;
         private int _nextHotkeyId = 1;
         private bool _suppressCheckEvent;
 
+        private void SetActionMsg(Func<string> src) { _actionMsgSource = src; _lblActionMsg.Text = src(); }
+
+        private void UpdateDynamicLabels()
+        {
+            _lblStatus.Text = _trainer.StatusText;
+            _lblCoins.Text = _lastCoins.HasValue ? I18n.Fmt(LKey.CoinsVal, _lastCoins.Value) : I18n.T(LKey.CoinsNone);
+        }
+
+        private void RefreshLanguage()
+        {
+            foreach (var u in _langUpdaters) u();
+            if (_actionMsgSource != null) _lblActionMsg.Text = _actionMsgSource();
+            UpdateDynamicLabels();
+        }
+
         public MainForm()
         {
-            Text = "羞辱 2 专属修改器 (Steam build 17576867)";
-            ClientSize = new Size(490, 625);
+            var fontFam = SystemFonts.MessageBoxFont.FontFamily;
+            _bodyFont = new Font(fontFam, 9.5f);
+            _secFont = new Font(fontFam, 9f, FontStyle.Bold);
+            _btnLangFont = new Font(fontFam, 8.5f);
+            _langUpdaters.Add(() => Text = I18n.T(LKey.WinTitle));
+            ClientSize = new Size(520, 625);
             AutoScroll = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(24, 26, 32);
             ForeColor = Color.FromArgb(232, 236, 242);
-            Font = new Font("Microsoft YaHei UI", 9.5f);
+            Font = _bodyFont;
 
             int y = 12;
-            _lblStatus.SetBounds(14, y, 460, 24);
+            _lblStatus.SetBounds(14, y + 1, 394, 24);
+            _lblStatus.AutoEllipsis = true;
             _lblStatus.ForeColor = Color.FromArgb(255, 204, 102);
-            _lblStatus.Text = _trainer.StatusText;
             Controls.Add(_lblStatus);
+
+            var btnLang = new Button
+            {
+                Bounds = new Rectangle(414, y - 2, 92, 24),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(46, 52, 66),
+                ForeColor = Color.FromArgb(220, 232, 250),
+                Font = _btnLangFont
+            };
+            _langUpdaters.Add(() => btnLang.Text = I18n.T(LKey.LangBtn));
+            btnLang.Click += (s, e) => { I18n.NextLang(); RefreshLanguage(); };
+            Controls.Add(btnLang);
             y += 30;
 
-            AddSection("核心功能（全局快捷键 Ctrl+F1~F11，不冲突 F5/F9 快速存读档）", ref y);
-            AddToggle("[Ctrl+F1]  无限生命 (God Mode)", Keys.F1, ref y, on => _trainer.SetGodMode(on));
-            AddToggle("[Ctrl+F2]  无限魔力 (Unlimited Mana)", Keys.F2, ref y, on => _trainer.SetCVar(Offsets.ManaEnable, on));
-            AddToggle("[Ctrl+F3]  无限氧气 (Unlimited Oxygen)", Keys.F3, ref y, on => _trainer.SetPatch(Offsets.Oxygen, on));
-            AddToggle("[Ctrl+F4]  隐身模式 (无视视觉/贴脸/奔跑，不涨警觉条)", Keys.F4, ref y, on => _trainer.SetPatches(Offsets.Invisibility, on));
-            AddToggle("[Ctrl+F5]  无限生命药水 (Health Potions)", Keys.F5, ref y, on => _trainer.SetPatch(Offsets.HealthPotions, on));
-            AddToggle("[Ctrl+F6]  无限魔力药水 (Mana Potions)", Keys.F6, ref y, on => _trainer.SetPatch(Offsets.ManaPotions, on));
-            AddToggle("[Ctrl+F7]  无需装弹 (No Reload)", Keys.F7, ref y, on => _trainer.SetNoReload(on));
-            AddToggle("[Ctrl+F8]  无限弹药与投掷物 (Ammo & Throwables)", Keys.F8, ref y, on => _trainer.SetUnlimitedAmmo(on));
-            AddToggle("[Ctrl+F9]  无限符文 / 全背包物品不减", Keys.F9, ref y, on => _trainer.SetUnlimitedItems(on));
-            AddToggle("[Ctrl+F10] 一击必杀 (One-Hit Kills)", Keys.F10, ref y, on => _trainer.SetOneHitKill(on));
-            AddToggle("[Ctrl+F11] 技能无冷却 (No Power Cooldown)", Keys.F11, ref y, on => _trainer.SetCVar(Offsets.PowerCooldown, on));
+            AddSection(LKey.SecCore, ref y);
+            AddToggle("[Ctrl+F1]  ", LKey.CheatGod, Keys.F1, ref y, on => _trainer.SetGodMode(on));
+            AddToggle("[Ctrl+F2]  ", LKey.CheatMana, Keys.F2, ref y, on => _trainer.SetCVar(Offsets.ManaEnable, on));
+            AddToggle("[Ctrl+F3]  ", LKey.CheatOxygen, Keys.F3, ref y, on => _trainer.SetPatch(Offsets.Oxygen, on));
+            AddToggle("[Ctrl+F4]  ", LKey.CheatInvis, Keys.F4, ref y, on => _trainer.SetPatches(Offsets.Invisibility, on));
+            AddToggle("[Ctrl+F5]  ", LKey.CheatHpPot, Keys.F5, ref y, on => _trainer.SetPatch(Offsets.HealthPotions, on));
+            AddToggle("[Ctrl+F6]  ", LKey.CheatMpPot, Keys.F6, ref y, on => _trainer.SetPatch(Offsets.ManaPotions, on));
+            AddToggle("[Ctrl+F7]  ", LKey.CheatNoReload, Keys.F7, ref y, on => _trainer.SetNoReload(on));
+            AddToggle("[Ctrl+F8]  ", LKey.CheatAmmo, Keys.F8, ref y, on => _trainer.SetUnlimitedAmmo(on));
+            AddToggle("[Ctrl+F9]  ", LKey.CheatItems, Keys.F9, ref y, on => _trainer.SetUnlimitedItems(on));
+            AddToggle("[Ctrl+F10] ", LKey.CheatOhk, Keys.F10, ref y, on => _trainer.SetOneHitKill(on));
+            AddToggle("[Ctrl+F11] ", LKey.CheatNoCd, Keys.F11, ref y, on => _trainer.SetCVar(Offsets.PowerCooldown, on));
 
             y += 6;
-            AddSection("额外引擎增强", ref y);
-            AddToggle("瞬移零延迟 (Instant Blink)", Keys.None, ref y, on => _trainer.SetCVar(Offsets.InstantBlink, on));
-            AddToggle("无限肾上腺素 (Adrenaline Full Forever)", Keys.None, ref y, on => _trainer.SetCVar(Offsets.AdrenalineForever, on));
-            AddToggle("时间扭曲永久持续 (Bend Time Forever)", Keys.None, ref y, on => _trainer.SetCVar(Offsets.BendTimeForever, on));
-            AddToggle("静止敌人时间 (Stop Time - 玩家可自由行动)", Keys.None, ref y, on => _trainer.SetCVar(Offsets.StopTime, on));
+            AddSection(LKey.SecExtra, ref y);
+            AddToggle(null, LKey.ExtraBlink, Keys.None, ref y, on => _trainer.SetCVar(Offsets.InstantBlink, on));
+            AddToggle(null, LKey.ExtraAdrenaline, Keys.None, ref y, on => _trainer.SetCVar(Offsets.AdrenalineForever, on));
+            AddToggle(null, LKey.ExtraBendTime, Keys.None, ref y, on => _trainer.SetCVar(Offsets.BendTimeForever, on));
+            AddToggle(null, LKey.ExtraStopTime, Keys.None, ref y, on => _trainer.SetCVar(Offsets.StopTime, on));
 
             y += 6;
-            AddSection("金币 / 符文修改（载入存档后自动识别背包）", ref y);
+            AddSection(LKey.SecRes, ref y);
 
-            _lblCoins.SetBounds(18, y + 3, 150, 22);
-            _lblCoins.Text = "当前金币: 未载入存档";
+            _lblCoins.SetBounds(18, y + 3, 175, 22);
             _lblCoins.ForeColor = Color.FromArgb(160, 210, 255);
             Controls.Add(_lblCoins);
 
-            _txtCoins.SetBounds(175, y, 110, 24);
+            _txtCoins.SetBounds(198, y, 110, 24);
             _txtCoins.Text = "99999";
             _txtCoins.BackColor = Color.FromArgb(38, 42, 52);
             _txtCoins.ForeColor = Color.White;
             Controls.Add(_txtCoins);
 
-            var btnCoins = MakeBtn("设置金币", 295, y - 1, 145);
+            var btnCoins = MakeBtn(LKey.BtnSetCoins, 318, y - 1, 180);
             btnCoins.Click += (s, e) =>
             {
                 int v;
-                if (!int.TryParse(_txtCoins.Text.Trim(), out v) || v < 0) { _sounds.PlayFail(); _lblActionMsg.Text = "请输入有效非负整数"; return; }
-                if (_trainer.TrySetCoins(v)) { _sounds.PlayOn(); _lblActionMsg.Text = "已将金币设置为 " + v; }
-                else { _sounds.PlayFail(); _lblActionMsg.Text = "尚未识别到玩家背包：请先载入存档进入游戏场景"; }
+                if (!int.TryParse(_txtCoins.Text.Trim(), out v) || v < 0) { _sounds.PlayFail(); SetActionMsg(() => I18n.T(LKey.ErrInvalidInt)); return; }
+                if (_trainer.TrySetCoins(v)) { _sounds.PlayOn(); SetActionMsg(() => I18n.Fmt(LKey.MsgCoinsSet, v)); }
+                else { _sounds.PlayFail(); SetActionMsg(() => I18n.T(LKey.ErrNoInv)); }
             };
             Controls.Add(btnCoins);
             y += 32;
 
-            var lblRunes = new Label { Text = "符文目标数:", Bounds = new Rectangle(18, y + 3, 150, 22) };
+            var lblRunes = new Label { Bounds = new Rectangle(18, y + 3, 175, 22) };
+            _langUpdaters.Add(() => lblRunes.Text = I18n.T(LKey.LblRunes));
             Controls.Add(lblRunes);
 
-            _txtRunes.SetBounds(175, y, 110, 24);
+            _txtRunes.SetBounds(198, y, 110, 24);
             _txtRunes.Text = "99";
             _txtRunes.BackColor = Color.FromArgb(38, 42, 52);
             _txtRunes.ForeColor = Color.White;
             Controls.Add(_txtRunes);
 
-            var btnRunes = MakeBtn("设为最大符文", 295, y - 1, 145);
+            var btnRunes = MakeBtn(LKey.BtnSetRunes, 318, y - 1, 180);
             btnRunes.Click += (s, e) =>
             {
                 int v;
-                if (!int.TryParse(_txtRunes.Text.Trim(), out v) || v < 1 || v > 9999) { _sounds.PlayFail(); _lblActionMsg.Text = "符文数量请输入 1~9999 的整数"; return; }
-                string msg;
+                if (!int.TryParse(_txtRunes.Text.Trim(), out v) || v < 1 || v > 9999) { _sounds.PlayFail(); SetActionMsg(() => I18n.T(LKey.ErrRuneRange)); return; }
+                Func<string> msg;
                 if (_trainer.TrySetRunes(v, out msg)) _sounds.PlayOn(); else _sounds.PlayFail();
-                _lblActionMsg.Text = msg;
+                SetActionMsg(msg);
             };
             Controls.Add(btnRunes);
             y += 32;
 
-            _lblActionMsg.SetBounds(18, y, 425, 36);
+            _lblActionMsg.SetBounds(18, y, 484, 38);
             _lblActionMsg.ForeColor = Color.FromArgb(144, 238, 144);
-            _lblActionMsg.Text = "提示：关闭修改器时会自动还原所有游戏内存，安全不留残留。";
+            SetActionMsg(() => I18n.T(LKey.FooterTip));
             Controls.Add(_lblActionMsg);
 
+            RefreshLanguage();
+            PollGame();
             _pollTimer.Interval = 800;
             _pollTimer.Tick += (s, e) => PollGame();
             _pollTimer.Start();
-            PollGame();
         }
 
-        private void AddSection(string title, ref int y)
+        private void AddSection(LKey key, ref int y)
         {
             var lbl = new Label
             {
-                Text = title,
-                Bounds = new Rectangle(14, y, 460, 20),
+                Bounds = new Rectangle(14, y, 492, 20),
                 ForeColor = Color.FromArgb(130, 180, 255),
-                Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold)
+                Font = _secFont
             };
+            _langUpdaters.Add(() => lbl.Text = I18n.T(key));
             Controls.Add(lbl);
             y += 22;
         }
 
-        private void AddToggle(string label, Keys vk, ref int y, Func<bool, bool> apply)
+        private void AddToggle(string hkPrefix, LKey key, Keys vk, ref int y, Func<bool, bool> apply)
         {
             var cb = new CheckBox
             {
-                Text = label,
-                Bounds = new Rectangle(20, y, 450, 24),
+                Bounds = new Rectangle(20, y, 484, 24),
                 ForeColor = Color.FromArgb(232, 236, 242),
                 FlatStyle = FlatStyle.Flat
             };
+            _langUpdaters.Add(() => cb.Text = hkPrefix == null ? I18n.T(key) : hkPrefix + I18n.T(key));
             cb.CheckedChanged += (s, e) =>
             {
                 if (_suppressCheckEvent) return;
@@ -1140,7 +1297,7 @@ namespace Dishonored2Trainer
                     cb.Checked = !cb.Checked;
                     _suppressCheckEvent = false;
                     _sounds.PlayFail();
-                    _lblActionMsg.Text = "写入失败，已自动恢复开关状态：" + label;
+                    SetActionMsg(() => I18n.Fmt(LKey.ErrWriteFail, cb.Text));
                 }
             };
             Controls.Add(cb);
@@ -1149,16 +1306,17 @@ namespace Dishonored2Trainer
             y += 24;
         }
 
-        private Button MakeBtn(string text, int x, int y, int w)
+        private Button MakeBtn(LKey key, int x, int y, int w)
         {
-            return new Button
+            var btn = new Button
             {
-                Text = text,
                 Bounds = new Rectangle(x, y, w, 26),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(54, 96, 168),
                 ForeColor = Color.White
             };
+            _langUpdaters.Add(() => btn.Text = I18n.T(key));
+            return btn;
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -1171,7 +1329,10 @@ namespace Dishonored2Trainer
                     conflicts.Add("Ctrl+" + kv.Value.Item1);
             }
             if (conflicts.Count > 0)
-                _lblActionMsg.Text = "部分热键被其他软件占用(仍可鼠标勾选): " + string.Join(", ", conflicts);
+            {
+                string conflictStr = string.Join(", ", conflicts);
+                SetActionMsg(() => I18n.Fmt(LKey.ErrHotkeyConflict, conflictStr));
+            }
         }
 
         protected override void WndProc(ref Message m)
@@ -1192,7 +1353,6 @@ namespace Dishonored2Trainer
         private void PollGame()
         {
             bool attached = _trainer.TryAttach();
-            _lblStatus.Text = _trainer.StatusText;
             _lblStatus.ForeColor = attached ? Color.FromArgb(110, 230, 140) : Color.FromArgb(255, 204, 102);
 
             if (attached && !_wasAttached)
@@ -1205,17 +1365,16 @@ namespace Dishonored2Trainer
                         _suppressCheckEvent = true;
                         b.Item1.Checked = false;
                         _suppressCheckEvent = false;
-                        _lblActionMsg.Text = "挂载后应用失败，已关闭：" + b.Item1.Text;
+                        var failedBox = b.Item1;
+                        SetActionMsg(() => I18n.Fmt(LKey.ErrAttachApplyFail, failedBox.Text));
                     }
                 }
             }
             _wasAttached = attached;
 
             int coins;
-            if (attached && _trainer.TryReadCoins(out coins))
-                _lblCoins.Text = "当前金币: " + coins;
-            else
-                _lblCoins.Text = "当前金币: 未载入存档";
+            _lastCoins = (attached && _trainer.TryReadCoins(out coins)) ? (int?)coins : null;
+            UpdateDynamicLabels();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -1225,6 +1384,17 @@ namespace Dishonored2Trainer
             _trainer.Dispose();
             _sounds.Dispose();
             base.OnFormClosing(e);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _bodyFont.Dispose();
+                _secFont.Dispose();
+                _btnLangFont.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 
@@ -1246,7 +1416,7 @@ namespace Dishonored2Trainer
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("羞辱 2 修改器已在运行中，请勿重复打开。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(I18n.T(LKey.AlreadyRunning), I18n.T(LKey.InfoTitle), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return 0;
                 }
                 Application.Run(new MainForm());
@@ -1368,6 +1538,10 @@ namespace Dishonored2Trainer
             using (new TrainerSounds()) { }
             Console.WriteLine("[{0}] Code-cave x64 RIP/JMP self-test & WAV synthesis", caveOk ? "PASS" : "FAIL");
             if (caveOk) passed++; else failed++;
+
+            bool i18nOk = I18n.SelfTest();
+            Console.WriteLine("[{0}] Tri-language table & cycling self-test (3 langs, {1} keys)", i18nOk ? "PASS" : "FAIL", Enum.GetValues(typeof(LKey)).Length);
+            if (i18nOk) passed++; else failed++;
 
             Console.WriteLine("Summary: {0} passed, {1} failed (exe size={2})", passed, failed, data.Length);
             return failed == 0 ? 0 : 1;
